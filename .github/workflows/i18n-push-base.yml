@@ -56,8 +56,12 @@ jobs:
       # case for packages using pyproject.toml instead of setup.py
       - name: Extract backend messages from package path
         if: ${{ inputs.extract-backend && inputs.backend-package-path != '' }}
+        env:
+          BACKEND_PACKAGE_PATH: ${{ inputs.backend-package-path }}
         run: |
-          pybabel extract -F pyproject.toml -o ${{ inputs.backend-package-path }}/translations/messages.pot ${{ inputs.backend-package-path }}
+          version=$(python -c 'import tomllib; from importlib.metadata import version; print(version(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]))')
+          pybabel extract -F pyproject.toml --version "$version" \
+            -o "$BACKEND_PACKAGE_PATH/translations/messages.pot" "$BACKEND_PACKAGE_PATH"
 
       # setup node
       - name: Setup node

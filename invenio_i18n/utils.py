@@ -169,6 +169,31 @@ def map_to_i18next_style(po_file):
     return obj
 
 
+def strip_package_namespace(
+    package_name: str, translations: LocaleMessages
+) -> LocaleMessages:
+    """Remove the ``<package_name>:`` prefix from the translation keys.
+
+    The unified files have a section per package, in which the keys collected from
+    PO files are prefixed with the package name. The packages look up their
+    translations without that prefix.
+
+    Keys without prefix, e.g. those overridden by an instance, take precedence.
+    """
+    prefix = f"{package_name}:"
+    stripped = {
+        key[len(prefix) :]: value
+        for key, value in translations.items()
+        if key.startswith(prefix)
+    }
+    stripped.update(
+        (key, value)
+        for key, value in translations.items()
+        if not key.startswith(prefix)
+    )
+    return stripped
+
+
 def distribute_js_translations_from_directory(
     input_directory: Path, entrypoint_group: str = "invenio_assets.webpack"
 ):
@@ -204,7 +229,12 @@ def distribute_js_translations_from_directory(
             target_file.parent.mkdir(parents=True, exist_ok=True)
 
             with target_file.open("w", encoding="utf-8") as file_pointer:
-                dump(translations, file_pointer, indent=2, ensure_ascii=False)
+                dump(
+                    strip_package_namespace(package_name, translations),
+                    file_pointer,
+                    indent=2,
+                    ensure_ascii=False,
+                )
 
             results.append((package_name, language, target_file, False))
 

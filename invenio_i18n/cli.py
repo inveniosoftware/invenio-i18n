@@ -30,6 +30,7 @@ from .translation_utilities.discovery import (
     find_js_po_files,
     find_package_path,
     find_po_files,
+    package_name_to_module_name,
 )
 from .translation_utilities.validate import (
     validate_translations,
@@ -45,6 +46,7 @@ from .utils import (
     map_to_i18next_style,
     merge_bundle_js_layers,
     merge_instance_js_layers,
+    strip_package_namespace,
     update_po_file,
     write_js_translation_outputs,
 )
@@ -559,7 +561,9 @@ def update_js_translation(package, locale, msgid, msgstr, prefix):
         secho(f"Updated '{msgid}' in {target_name}", fg="green")
     try:
         po_file = polib.pofile(str(po_path))
-        json_data = po_to_i18next_json(po_file, package)
+        json_data = strip_package_namespace(
+            package_name_to_module_name(package), po_to_i18next_json(po_file, package)
+        )
 
         json_path = po_path.parent / "translations.json"
         json_path.parent.mkdir(parents=True, exist_ok=True)

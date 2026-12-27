@@ -6,6 +6,8 @@
 
 import json
 import os.path
+from importlib.metadata import entry_points
+from importlib.resources import files
 
 from babel import Locale, UnknownLocaleError
 from flask import current_app
@@ -15,7 +17,6 @@ from flask_babel import get_timezone as get_current_timezone
 from werkzeug.local import LocalProxy
 
 from . import config
-from .babel import MultidirDomain
 from .jinja2 import (
     filter_language_name,
     filter_language_name_local,
@@ -66,11 +67,9 @@ class InvenioI18N(object):
         :param entry_point_group: Entrypoint used to load translations from.
             Set to ``None`` to not load translations from entry points.
         """
-        self.domain = MultidirDomain()
         self.babel = Babel(
             date_formats=date_formats,
             configure_jinja=True,
-            default_domain=self.domain,
         )
         self.entry_point_group = entry_point_group
         self.translation_bundle_entry_point = translation_bundle_entry_point
@@ -94,13 +93,12 @@ class InvenioI18N(object):
          * Install a custom JSON encoder on app.
         """
         self.init_config(app)
-        self.init_multidir_domain(app)
 
         # Initialize Flask-Babel
         self.babel.init_app(
             app,
             default_translation_directories=";".join(
-                self.domain._translation_directories
+                self.get_translation_directories(app)
             ),
             locale_selector=localeselector or get_locale,
             timezone_selector=timezoneselector or get_timezone,
@@ -127,24 +125,42 @@ class InvenioI18N(object):
             if k.startswith("I18N_"):
                 app.config.setdefault(k, getattr(config, k))
 
-    def init_multidir_domain(self, app):
+    def get_translation_directories(self, app):
         """Initialize MultidirDomain."""
+        translation_directories = []
+
+        def add_path(path):
+            """Load translations from an existing path."""
+            if not os.path.exists(path):
+                raise RuntimeError(f"Path does not exists: {path}")
+            translation_directories.append(path)
+
+        def add_entrypoint(entry_point_group):
+            """Load translations from an entry point."""
+            for ep in entry_points(group=entry_point_group):
+                if not (files(ep.module) / "translations").is_dir():
+                    continue
+                dirname = str(files(ep.module) / "translations")
+                add_path(dirname)
+
         # 1. Paths listed in I18N_TRANSLATIONS_PATHS
         for p in app.config.get("I18N_TRANSLATIONS_PATHS", []):
-            self.domain.add_path(p)
+            add_path(p)
 
         # 2. Entrypoints
         if self.entry_point_group:
-            self.domain.add_entrypoint(self.entry_point_group)
+            add_entrypoint(self.entry_point_group)
 
         # 3. bundle entrypoint
         if self.translation_bundle_entry_point:
-            self.domain.add_entrypoint(self.translation_bundle_entry_point)
+            add_entrypoint(self.translation_bundle_entry_point)
 
         # 4. <app.root_path>/translations
         app_translations = os.path.join(app.root_path, "translations")
         if os.path.exists(app_translations):
-            self.domain.add_path(app_translations)
+            add_path(app_translations)
+
+        return translation_directories
 
     def iter_languages(self):
         """Iterate over list of languages."""

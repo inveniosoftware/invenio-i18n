@@ -14,9 +14,6 @@ Extension
 Translation Domain
 ------------------
 
-.. automodule:: invenio_i18n.babel
-   :members:
-
 Jinja2 filters
 --------------
 .. automodule:: invenio_i18n.jinja2

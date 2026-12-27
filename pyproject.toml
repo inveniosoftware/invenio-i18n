@@ -5,6 +5,7 @@
 # SPDX-FileCopyrightText: 2025 University of Münster.
 # SPDX-FileCopyrightText: 2026 TU Wien.
 # SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology.
+# SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
 # SPDX-License-Identifier: MIT
 
 [project]
@@ -29,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
   "babel>=2.8",
-  "flask-babel>=3.0.0",
+  "flask-babel>=5.0.0",
   "invenio-base>=2.3.0,<3.0.0",
   "polib>=1.2.0",
   "rich-click>=1.7.0",

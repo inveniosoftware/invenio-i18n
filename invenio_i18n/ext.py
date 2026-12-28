@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2015-2018 CERN.
 # SPDX-FileCopyrightText: 2023-2024 Graz University of Technology.
+# SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
 # SPDX-License-Identifier: MIT
 
 """Invenio internationalization module."""
@@ -70,7 +71,6 @@ class InvenioI18N(object):
         self.babel = Babel(
             date_formats=date_formats,
             configure_jinja=True,
-            default_domain=self.domain,
         )
         self.entry_point_group = entry_point_group
         self.translation_bundle_entry_point = translation_bundle_entry_point

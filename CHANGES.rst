@@ -10,6 +10,10 @@ Changes
 
 
 
+Version v3.6.1 (released 2026-12-30)
+
+- fix(deps): limit flask-babel to versions below 5
+
 Version v3.6.0 (released 2026-08-07)
 
 - fix(translations): remove da_DK

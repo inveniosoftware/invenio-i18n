@@ -8,6 +8,18 @@
 Changes
 =======
 
+Version v4.1.0 (released 2026-12-30)
+
+- fix(i18n): support flask-babel 5
+    * Require flask-babel >= 5.0.0.
+    * Remove ``invenio_i18n.babel.MultidirDomain``, together with
+      ``InvenioI18N.domain`` and ``InvenioI18N.init_multidir_domain``.
+      Use ``I18N_TRANSLATIONS_PATHS`` or the
+      ``invenio_i18n.translations`` entry point to add translations.
+- build: bump min required Python to 3.11
+- fix(i18n): clear fuzzy catalog headers
+- fix(i18n): disable fuzzy compilation
+
 Version v4.0.3 (released 2026-11-19)
 
 - chore(deps): remove pytz upper-pin
